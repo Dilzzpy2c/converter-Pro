@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dilzz Converter Pro - Video ke MP3 Offline</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- LameJS for MP3 Encoding -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+        .glow-effect:hover {
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Navigation Bar -->
+    <nav class="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-4 py-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <i class="fa-solid fa-wand-magic-sparkles text-lg text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-brand-500">
+                        Dilzz Converter Pro
+                    </h1>
+                    <p class="text-[10px] text-slate-400 font-medium tracking-widest uppercase">Video to MP3 Engine v2.0</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    100% Offline & Privat
+                </span>
+                <button onclick="toggleGuide()" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-slate-900 transition-all duration-200 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-info"></i> Panduan
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-8">
+        
+        <!-- Notifications Banner (Replaces standard alert) -->
+        <div id="notificationArea" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Side: Converter Control & Drag Zone -->
+            <section class="lg:col-span-7 space-y-6">
+                
+                <!-- Dropzone Area -->
+                <div id="dropZone" class="border-2 border-dashed border-slate-800 hover:border-brand-500/50 bg-slate-900/40 rounded-2xl p-8 text-center cursor-pointer transition-all duration-300 relative group overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-600/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                    
+                    <input type="file" id="fileInput" accept="video/*" class="hidden">
+                    
+                    <div class="space-y-4 py-4" id="dropZonePlaceholder">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-slate-800/80 flex items-center justify-center group-hover:scale-110 group-hover:bg-brand-500/10 transition-all duration-300">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 group-hover:text-brand-400"></i>
+                        </div>
+                        <div>
+                            <p class="text-base font-semibold text-slate-200">
+                                Seret & letakkan berkas video Anda ke sini
+                            </p>
+                            <p class="text-xs text-slate-400 mt-1">
+                                Atau <span class="text-brand-400 group-hover:underline">telusuri file lokal</span> Anda
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-center gap-4 text-xs text-slate-500 pt-2 border-t border-slate-800/50 max-w-xs mx-auto">
+                            <span><i class="fa-solid fa-file-video text-slate-400 mr-1"></i> MP4, MKV, AVI, MOV</span>
+                            <span>•</span>
+                            <span><i class="fa-solid fa-shield text-slate-400 mr-1"></i> Tanpa Server</span>
+                        </div>
+                    </div>
+
+                    <!-- File Loaded Display State -->
+                    <div id="fileLoadedState" class="hidden space-y-4 text-left">
+                        <div class="flex items-start justify-between bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+                            <div class="flex gap-3 items-center min-w-0">
+                                <div class="w-12 h-12 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-video text-xl text-brand-400"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p id="loadedFileName" class="text-sm font-semibold text-slate-200 truncate pr-4">Nama_Video.mp4</p>
+                                    <p id="loadedFileSize" class="text-xs text-slate-400">Ukuran: 0.0 MB</p>
+                                </div>
+                            </div>
+                            <button id="resetFileBtn" class="text-slate-400 hover:text-rose-400 p-2 rounded-lg hover:bg-slate-800 transition-all">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Preview & Audio Range Trimmer -->
+                <div id="trimmerContainer" class="hidden bg-slate-900/30 border border-slate-900 rounded-2xl p-6 space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="font-bold text-sm text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-scissors text-brand-400"></i> Pratinjau & Pemangkas Audio
+                        </h3>
+                        <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-md text-slate-400">Opsional</span>
+                    </div>
+
+                    <!-- Compact Video Preview element -->
+                    <div class="relative rounded-xl overflow-hidden bg-black aspect-video max-h-64 mx-auto flex items-center justify-center">
+                        <video id="videoPreview" class="w-full h-full object-contain" controls></video>
+                    </div>
+
+                    <!-- Custom slider parameters -->
+                    <div class="space-y-4">
+                        <div class="flex justify-between text-xs text-slate-400">
+                            <span>Mulai: <b id="startTimeDisplay" class="text-brand-400">00:00</b></span>
+                            <span>Durasi Total: <b id="totalDurationDisplay" class="text-slate-200">00:00</b></span>
+                            <span>Selesai: <b id="endTimeDisplay" class="text-brand-400">00:00</b></span>
+                        </div>
+                        
+                        <!-- Range sliders -->
+                        <div class="space-y-2">
+                            <div class="relative h-2 bg-slate-800 rounded-full">
+                                <div id="sliderTrack" class="absolute h-full bg-brand-500 rounded-full" style="left: 0%; right: 0%;"></div>
+                                <input type="range" id="startSlider" min="0" max="100" value="0" step="0.1" class="absolute w-full top-0 h-2 opacity-0 cursor-pointer pointer-events-auto">
+                                <input type="range" id="endSlider" min="0" max="100" value="100" step="0.1" class="absolute w-full top-0 h-2 opacity-0 cursor-pointer pointer-events-auto">
+                                
+                                <!-- Custom Thumb Visualizers -->
+                                <div id="startThumb" class="absolute w-4 h-4 rounded-full bg-brand-400 border-2 border-slate-950 -top-1 pointer-events-none transform -translate-x-1/2 shadow-lg" style="left: 0%;"></div>
+                                <div id="endThumb" class="absolute w-4 h-4 rounded-full bg-brand-400 border-2 border-slate-950 -top-1 pointer-events-none transform -translate-x-1/2 shadow-lg" style="left: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Encoder Options -->
+                <div class="bg-slate-900/30 border border-slate-900 rounded-2xl p-6 space-y-6">
+                    <h3 class="font-bold text-sm text-slate-300 border-b border-slate-800 pb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-brand-400"></i> Pengaturan Konfigurasi MP3
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Quality Preset / Bitrate -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Bitrate (Kualitas)</label>
+                            <select id="bitrateSelect" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-slate-200 outline-none transition duration-150">
+                                <option value="128">128 kbps (Standar)</option>
+                                <option value="192" selected>192 kbps (Tinggi)</option>
+                                <option value="320">320 kbps (Ekstrem / Ultra)</option>
+                            </select>
+                        </div>
+
+                        <!-- Sample Rate -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Sample Rate</label>
+                            <select id="sampleRateSelect" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-slate-200 outline-none transition duration-150">
+                                <option value="44100" selected>44100 Hz (CD Quality)</option>
+                                <option value="48000">48000 Hz (Studio Quality)</option>
+                                <option value="22050">22050 Hz (Low Bandwidth)</option>
+                            </select>
+                        </div>
+
+                        <!-- Audio Channels -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Mode Audio</label>
+                            <select id="channelSelect" class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-slate-200 outline-none transition duration-150">
+                                <option value="2" selected>Stereo (Rekomendasi)</option>
+                                <option value="1">Mono</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Convert Action Panel -->
+                <div class="space-y-4">
+                    <button id="convertBtn" disabled class="w-full py-4 px-6 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 disabled:from-slate-800 disabled:to-slate-900 disabled:text-slate-600 disabled:cursor-not-allowed rounded-xl font-bold text-base text-white shadow-lg transition-all duration-300 transform active:scale-[0.98] flex items-center justify-center gap-2 group glow-effect">
+                        <i class="fa-solid fa-music group-hover:rotate-12 transition-all"></i>
+                        <span>Mulai Konversi Video ke MP3</span>
+                    </button>
+
+                    <!-- Realtime Processing Stage Tracker -->
+                    <div id="progressContainer" class="hidden bg-slate-900/50 border border-slate-800 rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span id="progressStage" class="font-semibold text-brand-400 flex items-center gap-2">
+                                <i class="fa-solid fa-spinner animate-spin"></i> Membaca data berkas...
+                            </span>
+                            <span id="progressPercent" class="font-bold text-slate-200">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-800/50">
+                            <div id="progressBar" class="bg-gradient-to-r from-brand-500 to-indigo-500 h-full rounded-full transition-all duration-100" style="width: 0%"></div>
+                        </div>
+                        <p class="text-slate-400 text-xs text-center">Jangan tutup tab ini selagi proses konversi sedang berjalan.</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Side: Waveform Visualizer, History & Information -->
+            <section class="lg:col-span-5 space-y-6">
+                
+                <!-- Waveform Display -->
+                <div class="bg-slate-900/30 border border-slate-900 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-bold text-sm text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-simple text-brand-400"></i> Visualisasi Amplitudo Audio
+                    </h3>
+                    <div class="relative bg-slate-950 rounded-xl h-24 border border-slate-900 overflow-hidden flex items-center justify-center">
+                        <canvas id="waveformCanvas" class="absolute inset-0 w-full h-full"></canvas>
+                        <div id="noWaveformMsg" class="absolute text-center z-10 text-xs text-slate-500 px-4">
+                            <i class="fa-solid fa-headphones text-lg mb-2 block"></i>
+                            Garis amplitudo audio akan digambar saat video selesai dimuat.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conversion Output / Download Section -->
+                <div id="downloadCard" class="hidden bg-gradient-to-br from-brand-900/10 to-indigo-950/10 border border-brand-500/20 rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+                        <i class="fa-solid fa-circle-check"></i> Konversi Berhasil!
+                    </div>
+                    
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-900 flex flex-col gap-3">
+                        <div class="flex gap-3 items-center min-w-0">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-file-audio text-lg text-emerald-400"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p id="outputFileName" class="text-xs font-semibold text-slate-200 truncate pr-2">hasil-konversi.mp3</p>
+                                <p id="outputFileSize" class="text-[10px] text-slate-400">Bitrate: 192kbps • Ukuran: 0.0 MB</p>
+                            </div>
+                        </div>
+                        <audio id="outputAudioPlayer" class="w-full h-8 mt-1" controls></audio>
+                    </div>
+
+                    <button id="downloadBtn" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl transition duration-150 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/10">
+                        <i class="fa-solid fa-download"></i> Unduh File MP3
+                    </button>
+                </div>
+
+                <!-- History Section -->
+                <div class="bg-slate-900/30 border border-slate-900 rounded-2xl p-6 space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                        <h3 class="font-bold text-sm text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-brand-400"></i> Riwayat Konversi
+                        </h3>
+                        <button onclick="clearHistory()" class="text-[10px] text-slate-500 hover:text-rose-400 uppercase tracking-wider font-semibold">
+                            Bersihkan
+                        </button>
+                    </div>
+                    
+                    <div id="historyList" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                        <!-- Default empty state -->
+                        <div id="emptyHistoryState" class="text-center py-6 text-slate-500 text-xs">
+                            <i class="fa-solid fa-box-open text-lg mb-2 block text-slate-600"></i>
+                            Belum ada riwayat konversi pada sesi ini.
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Guide Modal Modal Overlay -->
+    <div id="guideModal" class="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-circle-question text-brand-400"></i> Buku Panduan Dilzz Converter
+                </h2>
+                <button oncl
